@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Study 01 — Authorization KPI & Trend Analysis Dashboard</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f9f8f6;
+    color: #1a1a1a;
+    line-height: 1.7;
+    padding: 3rem 1.5rem;
+  }
+
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e5e3de;
+    border-radius: 12px;
+    padding: 3rem;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 0.6rem;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    color: #111;
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: #555;
+    margin-bottom: 1.75rem;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 2rem;
+  }
+
+  .tag {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #f1f0ec;
+    color: #555;
+    border: 1px solid #e5e3de;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid #e5e3de;
+    margin: 2rem 0;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 0.85rem;
+  }
+
+  p {
+    font-size: 15px;
+    color: #222;
+    line-height: 1.75;
+    margin-bottom: 1rem;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #fff8e6;
+    color: #92600a;
+    border: 1px solid #f0d080;
+    margin-bottom: 1.5rem;
+  }
+
+  .pipeline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 1rem 0 1.75rem;
+  }
+
+  .pipe-step {
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: #f1f0ec;
+    color: #555;
+    border: 1px solid #e5e3de;
+  }
+
+  .pipe-step.highlight {
+    background: #e8f0fb;
+    color: #1a4fa0;
+    border-color: #aac4f0;
+    font-weight: 500;
+  }
+
+  .pipe-arrow { font-size: 13px; color: #bbb; }
+
+  .block {
+    background: #fafaf8;
+    border: 1px solid #e5e3de;
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .block-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111;
+    margin-bottom: 0.5rem;
+  }
+
+  .block p { font-size: 14px; color: #444; margin-bottom: 0.6rem; }
+  .block p:last-child { margin-bottom: 0; }
+
+  code {
+    font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+    font-size: 12px;
+    background: #f1f0ec;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #444;
+  }
+
+  .formula-toggle {
+    margin-top: 0.75rem;
+    border: 1px solid #e5e3de;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .formula-toggle + .formula-toggle {
+    margin-top: 0.5rem;
+  }
+
+  .formula-toggle summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.6rem 0.9rem;
+    font-size: 12px;
+    font-weight: 500;
+    color: #1a4fa0;
+    background: #f0f5ff;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+
+  .formula-toggle summary::-webkit-details-marker { display: none; }
+
+  .formula-toggle[open] summary {
+    border-radius: 8px 8px 0 0;
+    background: #e4edfb;
+  }
+
+  .formula-toggle summary::before {
+    content: "▶";
+    font-size: 9px;
+    transition: transform 0.2s;
+    color: #1a4fa0;
+  }
+
+  .formula-toggle[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  .formula-body {
+    background: #1e1e2e;
+    padding: 1rem 1.1rem;
+    border-radius: 0 0 8px 8px;
+  }
+
+  .formula-body pre {
+    font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+    font-size: 12px;
+    color: #cdd6f4;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+  }
+
+  .formula-body .cm { color: #6c7086; }
+  .formula-body .fn { color: #89b4fa; }
+  .formula-body .str { color: #a6e3a1; }
+  .formula-body .kw { color: #cba6f7; }
+
+  .formula-note {
+    font-size: 11px;
+    color: #888;
+    margin-top: 0.6rem;
+    font-style: italic;
+    padding: 0 0.1rem;
+  }
+
+  .three-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 0.75rem;
+  }
+
+  .entry-card {
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+    border: 1px solid;
+  }
+
+  .entry-card .entry-label {
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .entry-card p { font-size: 13px; margin-bottom: 0; }
+
+  .auto { background: #edf7f0; border-color: #a8ddb8; color: #1a5c30; }
+  .manual { background: #e8f0fb; border-color: #aac4f0; color: #1a3a6e; }
+  .error-card { background: #fef0f0; border-color: #f5b8b8; color: #7a1a1a; }
+
+  .etl-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0.75rem 0;
+  }
+
+  .etl-step {
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  .etl-e { background: #fff3e0; color: #8a4a00; border: 1px solid #f5c97a; }
+  .etl-t { background: #f3e5f5; color: #5a1a7a; border: 1px solid #d4a8e8; }
+  .etl-l { background: #e8f5e9; color: #1a5c30; border: 1px solid #a8ddb8; }
+  .etl-arrow { font-size: 12px; color: #bbb; }
+
+  .helper-col-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 0.75rem;
+  }
+
+  .helper-col {
+    background: #fff;
+    border: 1px solid #e5e3de;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+  }
+
+  .helper-col .hc-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+    margin-bottom: 0.25rem;
+  }
+
+  .helper-col p { font-size: 13px; color: #444; margin: 0; }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 0.85rem;
+  }
+
+  @media (max-width: 580px) {
+    .dashboard-grid,
+    .helper-col-grid,
+    .three-col { grid-template-columns: 1fr; }
+  }
+
+  .dash-card {
+    border-radius: 10px;
+    padding: 1.15rem;
+    border: 1px solid;
+  }
+
+  .dash-card .dash-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.6rem;
+  }
+
+  .dash-card ul { list-style: none; padding: 0; }
+
+  .dash-card ul li {
+    font-size: 13px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    line-height: 1.5;
+  }
+
+  .dash-card ul li:last-child { border-bottom: none; }
+
+  .dash-team { background: #f0f5ff; border-color: #c5d8f8; color: #1a3a6e; }
+  .dash-payor { background: #f0faf4; border-color: #b0dfc0; color: #1a4a2e; }
+
+  .outcome {
+    border-left: 3px solid #4caf82;
+    padding-left: 1rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .outcome p { font-size: 14px; margin-bottom: 0; }
+
+  .integrations-note {
+    background: #f0f5ff;
+    border: 1px solid #c5d8f8;
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .integrations-note p { font-size: 14px; color: #1a3a6e; margin-bottom: 0; }
+
+  footer {
+    margin-top: 2.5rem;
+    font-size: 12px;
+    color: #aaa;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <p class="eyebrow">Case Study 01 — Healthcare Authorization Operations</p>
+  <h1>Authorization KPI & Trend Analysis Dashboard</h1>
+  <p class="subtitle">Designing two purpose-built reporting dashboards from a fragmented, multi-payor environment — with a full ETL pipeline, cross-system data joins, entry-type classification, and time attribution logic built from scratch.</p>
+
+  <div class="tag-row">
+    <span class="tag">Excel</span>
+    <span class="tag">Power Query</span>
+    <span class="tag">LET + INDEX/MATCH</span>
+    <span class="tag">COUNTIFS / AVERAGEIFS</span>
+    <span class="tag">Pivot Tables + Slicers</span>
+    <span class="tag">Composite Keys</span>
+    <span class="tag">ETL Pipeline</span>
+    <span class="tag">KPI Design</span>
+    <span class="tag">Dashboard Visualization</span>
+  </div>
+
+  <hr>
+
+  <p class="section-label">The Problem</p>
+  <p>Our authorization team operates across multiple systems that don't communicate with each other. Every day, each payor sends a new file of authorizations. Our integrations team ingests that raw data and automates it into our internal system — generating several internally generated error reports the auth team works manually.</p>
+  <p>Each payor also had its own separate Master Excel file with inconsistent naming conventions and no way to analyze them together. The only team-wide tracking tool was a daily spreadsheet filled out by hand. There was no visibility into volume trends, error frequency, how long work actually took, which payors were driving the most problems, or how automation was performing. Reporting was reactive, and leadership had no data to bring into payor conversations.</p>
+
+  <span class="badge">Multiple disconnected systems · Multiple unlinked payor files · 0 unified visibility</span>
+
+  <hr>
+
+  <p class="section-label">Where I Sit in the Pipeline</p>
+  <div class="pipeline">
+    <span class="pipe-step">Payor sends daily file</span>
+    <span class="pipe-arrow">→</span>
+    <span class="pipe-step">Integrations ingests + automates</span>
+    <span class="pipe-arrow">→</span>
+    <span class="pipe-step">3 error reports generated</span>
+    <span class="pipe-arrow">→</span>
+    <span class="pipe-step highlight">Auth team works reports + updates Master</span>
+    <span class="pipe-arrow">→</span>
+    <span class="pipe-step">Leadership / payor conversations</span>
+  </div>
+
+  <hr>
+
+  <p class="section-label">What I Built</p>
+
+  <!-- Step 1 -->
+  <div class="block">
+    <p class="block-title">Step 1 — ETL pipeline via Power Query</p>
+    <p>Each payor maintained a separate Master file with inconsistent naming conventions and formatting. Rather than manually copying data together, I used Power Query to combine all payor Master files into a single unified dataset automatically — enforcing consistent column names, cleaning values, and standardizing formatting before any analysis began. This was the foundation everything else depended on.</p>
+    <div class="etl-row">
+      <span class="etl-step etl-e">Extract — multiple payor Master files</span>
+      <span class="etl-arrow">→</span>
+      <span class="etl-step etl-t">Transform — clean, standardize, enforce naming</span>
+      <span class="etl-arrow">→</span>
+      <span class="etl-step etl-l">Load — single unified dataset</span>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="block">
+    <p class="block-title">Step 2 — Error history integration</p>
+    <p>One of the internally generated error reports holds the history of why an authorization couldn't be entered upon receipt and what the auth team did to correct it. I added this report as a tab alongside the combined master data, then built a composite key on both datasets — combining Date Worked, MedID, and worker initials — to create reliable join points. I used a <code>LET()</code> + <code>INDEX/MATCH</code> combination to pull the reviewed-by field from the error report into the master, first assigning the lookup result to a variable before evaluating it to keep the logic clean and readable.</p>
+
+    <details class="formula-toggle">
+      <summary>View Formula — LET + INDEX/MATCH Join</summary>
+      <div class="formula-body">
+        <pre><span class="cm">-- Return Reviewed By column from internal error report tab</span>
+=<span class="fn">IFERROR</span>(
+   <span class="kw">LET</span>(
+      val, <span class="fn">INDEX</span>(ErrorReport!K:K,
+                <span class="fn">MATCH</span>(AD2, ErrorReport!N:N, 0)),
+      <span class="fn">IF</span>(val&lt;&gt;<span class="str">""</span>, val, <span class="str">""</span>)
+   ),
+<span class="str">""</span>)</pre>
+        <p class="formula-note">LET() assigns the INDEX/MATCH result to "val" before evaluating it — avoiding redundant calculation and making the logic easier to audit. AD2 is the composite key on the master; column N on the error report tab is the matching key column.</p>
+      </div>
+    </details>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="block">
+    <p class="block-title">Step 3 — Entry type classification</p>
+    <p>The Entered/Checked By field stores entries in a structured format — initials followed by a comma and task level, with multiple contributors separated by semicolons. I built classification logic that checks four conditions in order: whether the field says "Not Checked" (automation), whether it begins with <code>IT/</code> (automation), whether it begins with <code>/</code> (error), or whether it contains any initials at all (manual entry).</p>
+
+    <div class="three-col">
+      <div class="entry-card auto">
+        <div class="entry-label">Automation Entered</div>
+        <p>Field reads "Not Checked" or begins with IT/[initials]. Integrations pipeline handled it successfully.</p>
+      </div>
+      <div class="entry-card error-card">
+        <div class="entry-label">Error / Unable to Enter</div>
+        <p>Field begins with /[initials]. Auth required correction before it could move forward.</p>
+      </div>
+      <div class="entry-card manual">
+        <div class="entry-label">Manually Entered</div>
+        <p>Field contains initials only — no prefix. A team member entered the auth themselves.</p>
+      </div>
+    </div>
+
+    <details class="formula-toggle">
+      <summary>View Formula — Entry Type Classification</summary>
+      <div class="formula-body">
+        <pre><span class="cm">-- Classify entry type from Entered/Checked By field</span>
+=<span class="fn">IF</span>(<span class="fn">LOWER</span>(<span class="fn">TRIM</span>([Entered/CheckedBy]))=<span class="str">"not checked"</span>, <span class="str">"Automation"</span>,
+<span class="fn">IF</span>(<span class="fn">LEFT</span>(<span class="fn">TRIM</span>([Entered/CheckedBy]),3)=<span class="str">"IT/"</span>, <span class="str">"Automation"</span>,
+<span class="fn">IF</span>(<span class="fn">LEFT</span>(<span class="fn">TRIM</span>([Entered/CheckedBy]),1)=<span class="str">"/"</span>, <span class="str">"Error"</span>,
+<span class="fn">IF</span>(<span class="fn">LEN</span>(<span class="fn">TRIM</span>([Entered/CheckedBy]))&gt;0, <span class="str">"Manual"</span>, <span class="str">""</span>))))</pre>
+        <p class="formula-note">"Not Checked" is evaluated first using LOWER() for case-insensitive matching — it represents records the automation processed without requiring a manual check-in.</p>
+      </div>
+    </details>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="block">
+    <p class="block-title">Step 4 — Authorization condition flagging</p>
+    <p>Each payor uses different auth type codes to indicate a void, so retro/void flags are payor-specific — one formula per payor file rather than a single combined formula. A retro is identified by date logic (auth end date earlier than date received). A void is identified by the payor's specific code values in the auth type field. Invalid time has its own dedicated column, and agreement changes are flagged by an exact match on <code>Y; AC</code> in that column — triggering a separate overlap process I also run.</p>
+
+    <details class="formula-toggle">
+      <summary>View Formula — Retro / Void Flags (per payor)</summary>
+      <div class="formula-body">
+        <pre><span class="cm">-- Payor 1: multiple void codes</span>
+=<span class="fn">IF</span>(<span class="fn">OR</span>(H2=<span class="str">"C"</span>,H2=<span class="str">"J"</span>,H2=<span class="str">"D"</span>,H2=<span class="str">"K"</span>),<span class="str">"Void"</span>,
+   <span class="fn">IF</span>(M2&lt;R2,<span class="str">"Retro"</span>,<span class="str">""</span>))
+
+<span class="cm">-- Payor 2: single void code</span>
+=<span class="fn">IF</span>(H2=<span class="str">"I"</span>,<span class="str">"Void"</span>,
+   <span class="fn">IF</span>(M2&lt;R2,<span class="str">"Retro"</span>,<span class="str">""</span>))
+
+<span class="cm">-- Payor 3: text-based void indicator</span>
+=<span class="fn">IF</span>(H2=<span class="str">"Denied"</span>,<span class="str">"Void"</span>,
+   <span class="fn">IF</span>(M2&lt;R2,<span class="str">"Retro"</span>,<span class="str">""</span>))
+
+<span class="cm">-- Payor 4: mixed code types</span>
+=<span class="fn">IF</span>(<span class="fn">OR</span>(H2=<span class="str">"I"</span>,H2=<span class="str">"4"</span>),<span class="str">"Void"</span>,
+   <span class="fn">IF</span>(M2&lt;R2,<span class="str">"Retro"</span>,<span class="str">""</span>))</pre>
+        <p class="formula-note">Column H = Auth Type, Column M = Auth End Date, Column R = Date Received. Each payor's void codes are unique — using a single generic formula would produce incorrect flags.</p>
+      </div>
+    </details>
+
+    <details class="formula-toggle">
+      <summary>View Formula — Agreement Change Flag</summary>
+      <div class="formula-body">
+        <pre><span class="cm">-- Flag agreement changes via exact match in Invalid Time column</span>
+=<span class="fn">IF</span>(W2=<span class="str">"Y; AC"</span>, <span class="str">"Agreement Change"</span>, <span class="str">""</span>)</pre>
+        <p class="formula-note">Agreement changes occur when authorizations are end-dated to allow a new payor to enter aligned with eligibility. The "Y; AC" value in the Invalid Time column is the trigger. These cases initiate a separate overlap process.</p>
+      </div>
+    </details>
+  </div>
+
+  <!-- Step 5 -->
+  <div class="block">
+    <p class="block-title">Step 5 — Time distribution and attribution logic</p>
+    <p>When a team member reviews a MedID, they filter the master to see all auth lines for that file and sign off on each one — recording a zero task level on every line except the most recent, which carries the total cumulative review time for that file up to that point. To make this analyzable, I built five sequential helper columns that work together to produce clean, non-duplicated time attribution across the team.</p>
+
+    <div class="helper-col-grid">
+      <div class="helper-col">
+        <div class="hc-label">Group Key</div>
+        <p>Combines Date Worked + MedID + Initials into a unique identifier per person per file per day.</p>
+      </div>
+      <div class="helper-col">
+        <div class="hc-label">Group Size</div>
+        <p>Counts how many rows share the same group key — used to distribute time proportionally.</p>
+      </div>
+      <div class="helper-col">
+        <div class="hc-label">Group Task Level</div>
+        <p>Surfaces the single non-zero task level for each group using MAXIFS — appears only on the first row of each group.</p>
+      </div>
+      <div class="helper-col">
+        <div class="hc-label">Double Time Debug</div>
+        <p>Flags any group where more than one non-zero task level was entered — signals a data entry error.</p>
+      </div>
+      <div class="helper-col" style="grid-column: 1 / -1;">
+        <div class="hc-label">No Time Debug</div>
+        <p>Flags any group where no task level was recorded at all — catches missed sign-offs before they affect reporting.</p>
+      </div>
+    </div>
+
+    <details class="formula-toggle">
+      <summary>View Formulas — Time Attribution + Debug Columns</summary>
+      <div class="formula-body">
+        <pre><span class="cm">-- Group Key: Date Worked | MedID | Initials</span>
+=<span class="fn">TEXT</span>(T2,<span class="str">"mm/dd/yyyy"</span>) &amp; <span class="str">"|"</span> &amp; D2 &amp; <span class="str">"|"</span> &amp; AA2
+
+<span class="cm">-- Group Size: count rows sharing this key</span>
+=<span class="fn">IF</span>(GroupKey2=<span class="str">""</span>, <span class="str">""</span>,
+   <span class="fn">COUNTIFS</span>(GroupKey:GroupKey, GroupKey2))
+
+<span class="cm">-- Group Task Level: surface max (non-zero) level, first row only</span>
+=<span class="fn">IF</span>(GroupKey2=<span class="str">""</span>, <span class="str">""</span>,
+   <span class="fn">IF</span>(<span class="fn">COUNTIFS</span>(GroupKey$2:GroupKey2, GroupKey2)=1,
+      <span class="fn">MAXIFS</span>(TaskLevel:TaskLevel, GroupKey:GroupKey, GroupKey2),
+   <span class="str">""</span>))
+
+<span class="cm">-- Double Time Debug: more than one non-zero task level in group</span>
+=<span class="fn">IF</span>(<span class="fn">COUNTIFS</span>(GroupKey:GroupKey, GroupKey2,
+            TaskLevel:TaskLevel, <span class="str">"&gt;0"</span>)&gt;1,
+   <span class="str">"Double Time Entered"</span>, <span class="str">""</span>)
+
+<span class="cm">-- No Time Debug: no task level recorded for this group</span>
+=<span class="fn">IF</span>(AL2&lt;&gt;<span class="str">""</span>,
+   <span class="fn">IF</span>(<span class="fn">COUNTIFS</span>(AL:AL, AL2, AI:AI, <span class="str">"&gt;0"</span>)=0,
+      <span class="str">"No Time Entered"</span>, <span class="str">""</span>),
+<span class="str">""</span>)</pre>
+        <p class="formula-note">Column references (AL, AI, T, D, AA) are implementation-specific to this workbook. The pipe delimiter "|" in the group key prevents false matches from concatenated field values.</p>
+      </div>
+    </details>
+  </div>
+
+  <!-- Step 6 -->
+  <div class="block">
+    <p class="block-title">Step 6 — Two purpose-built dashboards</p>
+    <p>Everything above fed into two separate dashboards designed for two completely different audiences and conversations. Each dashboard uses slicers for interactive filtering so leadership can drill into specific payors or team members without any formula knowledge required.</p>
+
+    <div class="dashboard-grid">
+      <div class="dash-card dash-payor">
+        <div class="dash-title">Dashboard 1 — Payor Performance</div>
+        <ul>
+          <li>Slicers: Payor, Auth Status</li>
+          <li>Vertical bar chart — auth counts by payor, split by status with count labels, displayed in 4-payor quadrant layout</li>
+          <li>All-payor total auth count with MoM % change (increase or decrease)</li>
+          <li>Retro + void counts per payor (separated by type)</li>
+          <li>Retros/voids that resulted in an agreement change</li>
+          <li>Error type frequency — pie chart showing all payors with percentages</li>
+          <li>Automation vs manual vs error — horizontal bar chart per payor showing totals and % of each category</li>
+        </ul>
+      </div>
+      <div class="dash-card dash-team">
+        <div class="dash-title">Dashboard 2 — Team Performance</div>
+        <ul>
+          <li>Slicer: Team Member</li>
+          <li>Vertical bar chart — auth counts by team member</li>
+          <li>Bar chart — avg time per team member per auth status</li>
+          <li>Central 1 category vs time per team member</li>
+          <li>Cumulative avg time per auth status</li>
+          <li>Slicer: Inbox Date Received — line chart showing email trends per day with type breakdown on filter</li>
+          <li>Reports section — bar charts with inline count labels + pie chart showing which report types carry the largest auth workload</li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="formula-toggle">
+      <summary>View Formula — Payor Performance Metrics</summary>
+      <div class="formula-body">
+        <pre><span class="cm">-- Month-over-month % change</span>
+=<span class="fn">IF</span>(M3=0, <span class="str">"N/A"</span>, (N3-M3)/M3)
+
+<span class="cm">-- Total auth count per payor</span>
+=<span class="fn">COUNTIFS</span>(AuthCollection!A:A, <span class="str">"PayorName"</span>,
+          AuthCollection!F:F, <span class="str">"&lt;&gt;"</span>)
+
+<span class="cm">-- Error auth count per payor</span>
+=<span class="fn">COUNTIFS</span>(AuthCollection!A:A, <span class="str">"PayorName"</span>,
+          AuthCollection!Z:Z, <span class="str">"Error"</span>,
+          AuthCollection!G:G, <span class="str">"&lt;&gt;"</span>)
+
+<span class="cm">-- Highest-volume error type per payor</span>
+<span class="cm">-- Surfaced via pivot table for dashboard visualization</span></pre>
+        <p class="formula-note">MoM % change returns "N/A" when the prior month count is zero to prevent division errors. Highest error type per payor was intentionally handled by pivot table rather than formula to support the visual quadrant layout.</p>
+      </div>
+    </details>
+  </div>
+
+  <hr>
+
+  <p class="section-label">The Outcome</p>
+
+  <div class="outcome"><p>Transformed reactive, manual tracking into two structured reporting tools — one for internal team performance, one for external payor accountability.</p></div>
+  <div class="outcome"><p>Gave leadership a data-backed view of which payors drive the highest error volume, enabling targeted conversations with payors to correct upstream file issues.</p></div>
+  <div class="outcome"><p>Surfaced automation gaps — identifying exactly where the integrations pipeline breaks down and where manual intervention is required.</p></div>
+  <div class="outcome"><p>Created fair, granular time attribution across team members using a structured five-column helper system with built-in data quality safeguards.</p></div>
+  <div class="outcome"><p>Unified four previously disconnected trackers — master data, email, Central 1, and CRM — into one operational performance view for the first time.</p></div>
+
+  <hr>
+
+  <p class="section-label">Why This Matters for Integrations</p>
+  <div class="integrations-note">
+    <p>This project required understanding data flow across an entire pipeline — from payor file delivery through automated ingestion through manual exception handling. Building a Power Query ETL pipeline, joining datasets across sources using composite keys and LET-based lookups, classifying automation success versus failure, designing debug safeguards, and translating operational data into audience-specific dashboards is integration work. The tools were Excel and Power Query. The thinking was systems-level. The title wasn't there. The work was.</p>
+  </div>
+
+  <footer>Portfolio — Healthcare Authorization Operations &nbsp;·&nbsp; Case Study 01 of 07</footer>
+
+</div>
+</body>
+</html>
